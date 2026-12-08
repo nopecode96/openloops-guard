@@ -1,6 +1,6 @@
 {
   "name": "openloops-guard",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Runtime budgets, duplicate-action cycle detection, and guarded workspaces for openloops agents.",
   "type": "module",
   "main": "./dist/index.cjs",
