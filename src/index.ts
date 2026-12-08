@@ -3,11 +3,35 @@ import {
   type AgentLoopNode,
   type Author,
   type Harness,
-  type RunContext,
-  type Workspace,
-  type WorkspaceFilters,
-  type WorkspaceSaveInput
+  type RunContext
 } from 'openloops';
+
+export interface WorkspaceSaveInput {
+  name: string;
+  content: unknown;
+  kind?: string;
+  description?: string;
+  taskId?: string;
+  source?: string;
+  truncated?: boolean;
+}
+
+export interface WorkspaceFilters {
+  taskId?: string;
+  kind?: string;
+  limit?: number;
+}
+
+export interface GuardedWorkspaceStore {
+  save: (input: WorkspaceSaveInput) => Promise<unknown>;
+  get: (
+    name: string,
+    opts?: { taskId?: string; includeContent?: boolean }
+  ) => Promise<unknown | null>;
+  list: (filters?: WorkspaceFilters) => Promise<unknown[]>;
+  search: (query: string, filters?: WorkspaceFilters) => Promise<unknown[]>;
+  remove: (name: string, opts?: { taskId?: string }) => Promise<number>;
+}
 
 export type GuardViolationReason =
   | 'MAX_NODE_VISITS'
@@ -217,12 +241,12 @@ export interface GuardedWorkspaceOptions {
  * Decorator around an `openloops` Workspace that enforces payload size caps
  * and protects system-owned key prefixes from mutation.
  */
-export class GuardedWorkspace implements Workspace {
-  private readonly inner: Workspace;
+export class GuardedWorkspace implements GuardedWorkspaceStore {
+  private readonly inner: GuardedWorkspaceStore;
   private readonly maxItemBytes: number;
   private readonly protectedPrefixes: string[];
 
-  constructor(inner: Workspace, options: GuardedWorkspaceOptions = {}) {
+  constructor(inner: GuardedWorkspaceStore, options: GuardedWorkspaceOptions = {}) {
     this.inner = inner;
     this.maxItemBytes = options.maxItemBytes ?? 256 * 1024;
     this.protectedPrefixes = options.protectedPrefixes ?? ['system:'];
